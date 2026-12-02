@@ -2,6 +2,31 @@
 <title>Blueberry Store — Top Up Game Termurah & Tercepat</title><link rel="stylesheet" href="style.css">
 <script defer src="/_vercel/insights/script.js"></script></head>
 <body>
+<div id="bbAuthBar" style="display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:10px 16px"></div>
+<div id="bbTransferPanel" style="display:none"></div>
+<div id="bbAuthModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:400px;width:100%">
+    <h3 id="bbAuthTitle" style="margin:0 0 4px">Daftar Pakai Email</h3>
+    <p style="font-size:12.5px;opacity:.75;margin:0 0 12px">Daftar / Masuk dulu biar order + laporan belanja lu kecatet di akun lu, bisa dibuka di HP / komputer mana aja.</p>
+    <input type="hidden" id="bbAuthMode" value="register">
+    <label style="font-size:12px">Email</label><input id="bbAuthEmail" type="email" placeholder="nama@email.com" style="width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:10px;margin:4px 0 10px">
+    <label style="font-size:12px">Password (min 6 karakter)</label><input id="bbAuthPass" type="password" placeholder="••••••" style="width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:10px;margin:4px 0 10px">
+    <div id="bbAuthWaRow"><label style="font-size:12px">No. WA (buat notif)</label><input id="bbAuthWa" type="tel" placeholder="08xxxxxxxxxx" style="width:100%;padding:10px;border:1px solid #D1D5DB;border-radius:10px;margin:4px 0 10px"></div>
+    <p id="bbAuthMsg" style="font-size:12.5px;color:#B45309;min-height:18px"></p>
+    <button id="bbAuthSubmit" onclick="bbSubmitAuth()" style="width:100%;background:#4C1D95;color:#fff;border:0;padding:11px;border-radius:999px;font-weight:700;cursor:pointer">Daftar & Masuk</button>
+    <button id="bbForgotLink" style="width:100%;background:transparent;border:0;padding:8px;cursor:pointer;color:#4C1D95;font-size:13px">Lupa Password?</button>
+    <button onclick="bbCloseAuth()" style="width:100%;background:#fff;border:0;padding:10px;cursor:pointer;margin-top:4px">Batal</button>
+  </div>
+</div>
+<div id="bbHistoryModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:flex-start;justify-content:center;padding:20px;overflow:auto">
+  <div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:520px;width:100%;margin-top:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Riwayat Belanja Saya</h3><button onclick="bbCloseHistory()" style="border:0;background:#F3F4F6;padding:6px 12px;border-radius:999px;cursor:pointer">Tutup</button></div>
+    <p style="font-size:12.5px;opacity:.75">Status order lu update otomatis setelah admin Approve / Tolak. Nggak perlu WA.</p>
+    <div id="bbHistoryList"></div>
+    <button onclick="bbRenderHistory()" style="background:#4C1D95;color:#fff;border:0;padding:9px 14px;border-radius:999px;cursor:pointer">Refresh Status</button>
+  </div>
+</div>
+
 <style>.hidden{display:none!important}</style><header class="top"><div class="wrap top-in"><div class="logo"><span class="logo-b">B</span><div><b>BLUEBERRY <span>STORE</span></b><small>Website top-up terbesar, tercepat dan terpercaya</small></div></div><div class="top-right" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
 <span style="font-size:12px;opacity:.85;text-align:right;line-height:1.3">⭐ <b>Mau jadi Agen?</b><br>Harga lebih murah</span>
 <button onclick="openLoginAgen()" style="background:#fff;color:#111;border:0;border-radius:99px;padding:10px 18px;font-weight:800;cursor:pointer">Login</button>
@@ -32,7 +57,7 @@
 <p style="font-size:12px;opacity:.65;margin-top:10px">Lupa kode? Chat Admin via WA. Admin yang buatkan / ganti kode kamu. Setelah Admin approve, Admin akan kirim info login ke WA kamu.</p>
 </div></div>
 <script>
-function pilihBiasa(){ localStorage.removeItem('bb_agen_session'); document.getElementById('agenStatusBar').classList.add('hidden'); alert('Kamu belanja sebagai pembeli biasa. Harga yang tampil adalah harga normal.'); location.reload();try{bbRenderAuthBar();}catch(e){}setInterval(function(){try{ if(document.getElementById("bbHistoryModal") && document.getElementById("bbHistoryModal").style.display!=="none") bbRenderHistory(); }catch(e){}},5000); }
+function pilihBiasa(){ localStorage.removeItem('bb_agen_session'); document.getElementById('agenStatusBar').classList.add('hidden'); alert('Kamu belanja sebagai pembeli biasa. Harga yang tampil adalah harga normal.'); location.reload(); }
 function openLoginAgen(){ document.getElementById('loginAgenModal').classList.remove('hidden'); }
 function closeLoginAgen(){ document.getElementById('loginAgenModal').classList.add('hidden'); }
 async function doLoginAgen(){
@@ -104,7 +129,7 @@ async function doDaftarAgen(){
 <div id="vaBox" class="va-box hidden"></div>
 </main></div></div></div>
 
-<footer id="cfg">© 2026 Blueberry Store • V28 • blueberrytopup.com • Harga terbaik • Update otomatis • <span id="cfgLine"></span></footer>
+<footer id="cfg">© 2026 Blueberry Store • V28.1 • blueberrytopup.com • Harga terbaik • Update otomatis • <span id="cfgLine"></span></footer>
 <script>
 let ALL=[],GAMES=[],CUR_GAME=null,CUR_NOM=null,CUR_PAY='BCA Virtual Account',CONFIG={};
 const COLORS=['#E11D48','#F97316','#7C3AED','#DC2626','#2563EB','#D97706','#0891B2','#059669','#BE185D','#4338CA'];
@@ -115,7 +140,7 @@ function adminWA(){const raw=(CONFIG&&CONFIG.whatsapp)||'088802561769';return no
 function gameFormConfig(name){const n=String(name||'').toLowerCase();if(n.includes('free fire')) return {idLabel:'User ID Free Fire *', idPlaceholder:'Contoh: 1234567890', needZone:false, help:'Buka Free Fire -> Profil -> Salin User ID (angka saja). Tanpa Server.'};if(n.includes('pubg')) return {idLabel:'User ID PUBG Mobile *', idPlaceholder:'Contoh: 5123456789', needZone:false, help:'Buka PUBG Mobile -> Profil -> Salin User ID (angka saja). Tanpa Server.'};if(n.includes('mobile legends')) return {idLabel:'User ID Mobile Legends *', idPlaceholder:'Contoh: 12345678', needZone:true, zoneLabel:'Zone / Server ID *', help:'Buka MLBB -> Profil -> Salin User ID + Zone. Contoh: ID 12345678, Zone (1234).'};if(n.includes('age of empires')) return {idLabel:'User ID Age of Empires *', idPlaceholder:'Contoh: 12345678', needZone:true, zoneLabel:'Server ID *', help:'Buka AoE Mobile -> Pengaturan / Profil -> Salin User ID + Server. Kalau produk Voucher / Via Link, ID tidak dipakai.'};return {idLabel:'User ID *', idPlaceholder:'Masukkan ID', needZone:true, zoneLabel:'Server / Zone *', help:'Salin User ID + Server dari profil game kamu.'};}
 
 
-// ===== V28 PAYMENT SCHEDULE (PERSIAPAN - API dimasukkan nanti via Admin/Vercel) =====
+// ===== V28.1 PAYMENT SCHEDULE (PERSIAPAN - API dimasukkan nanti via Admin/Vercel) =====
 const PAYMENT_SCHEDULE = {
   bca:   { label:'BCA Otomatis',  hours:'07:00 - 22:00 WIB', start:7,  end:22,  status:'BELUM_TERHUBUNG' },
   duitku:{ label:'Duitku',        hours:'22:00 - 06:30 WIB', start:22, end:6.5, status:'BELUM_TERHUBUNG' }
@@ -136,12 +161,12 @@ function renderPaymentBanner(){
     + '<span style="background:rgba(255,255,255,.14);padding:6px 10px;border-radius:999px;font-size:12px">07:00-22:00 BCA Otomatis - '+dot(b.status)+'</span>'
     + '<span style="background:rgba(255,255,255,.14);padding:6px 10px;border-radius:999px;font-size:12px">22:00-06:30 Duitku - '+dot(d.status)+'</span>'
     + '</div>'
-    + '<div style="font-size:12px;opacity:.8;margin-top:8px">Progres sistem: Tampilan & jadwal siap (V28). API BCA / Duitku tinggal dimasukkan dari Admin saat sudah clear, tanpa ubah tampilan lagi.</div>'
+    + '<div style="font-size:12px;opacity:.8;margin-top:8px">Progres sistem: Tampilan & jadwal siap (V28.1). API BCA / Duitku tinggal dimasukkan dari Admin saat sudah clear, tanpa ubah tampilan lagi.</div>'
     + '</div>';
 }
 
 async function loadConfig(){try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),3000);const r=await fetch('/api/config',{signal:ctl.signal,cache:'no-store'});CONFIG=await r.json();document.getElementById('cfgLine').textContent=CONFIG.duitku_active?'VA AKTIF':'Virtual Account sedang perbaikan, lanjutkan proses transaksi via Admin';if(CONFIG.whatsapp)document.getElementById('waInfo').textContent='Hubungi kami via WhatsApp: +'+normWA(CONFIG.whatsapp);}catch(e){}}
-async function load(attempt=1){await loadConfig();const st=document.getElementById('status');try{st.innerHTML='Memuat katalog... (V28)'+(attempt>1?' (mencoba lagi '+attempt+')':'')+' <button onclick="location.reload()" style="margin-left:8px">Coba Lagi</button>';const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),15000);const r=await fetch('/api/storefront-products?v=28',{signal:ctrl.signal,cache:'no-store'});clearTimeout(to);const j=await r.json();ALL=j.products||[];
+async function load(attempt=1){await loadConfig();const st=document.getElementById('status');try{st.innerHTML='Memuat katalog... (V28.1)'+(attempt>1?' (mencoba lagi '+attempt+')':'')+' <button onclick="location.reload()" style="margin-left:8px">Coba Lagi</button>';const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),15000);const r=await fetch('/api/storefront-products?v=281',{signal:ctrl.signal,cache:'no-store'});clearTimeout(to);const j=await r.json();ALL=j.products||[];
     // V21: kalau lagi login sebagai agen, ganti harga yang tampil jadi harga agen (yang Admin atur di menu Edit Harga User Agen). Kalau produk belum diatur harga agennya, tetap pakai harga biasa.
     try{ const agS=getAgenSession(); if(agS){ const ap=await fetch('/api/agent-prices').then(r=>r.json()).catch(()=>({overrides:{}})); const ov=ap.overrides||{}; ALL=ALL.map(p=>{ const a=(p.agentPrice||ov[String(p.id)]); return a&&Number(a)>0?{...p,price:Number(a),priceSource:'agen',normalPrice:p.price}:p; }); } }catch(e){}if(!ALL.length){const dbg=j.debug||{};st.innerHTML='Katalog gagal dimuat: '+(dbg.supplier_message||'server sedang sibuk')+' <button onclick="load(2)" style="background:#fff;color:#111;border:0;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer">🔄 Coba Lagi</button> <a href="/api/storefront-products" target="_blank" style="color:#fff;text-decoration:underline">Lihat Error Detail</a>';document.getElementById('gameGrid').innerHTML='<div style="padding:20px;background:#2a0a0a;border:1px solid #7f1d1d;border-radius:12px"><b>⚠️ Katalog belum bisa dimuat.</b><br><span style="opacity:.85">Katalog sedang sibuk. Kamu tetap bisa order manual via WhatsApp.</span><br><br><small style="opacity:.7">Coba lagi beberapa saat, atau order via WhatsApp.</small></div>';return;}st.textContent=`${ALL.length} produk • 4 game • Harga terbaik • Update otomatis • Terakhir update ${new Date().toLocaleTimeString('id-ID')}`;buildGames();renderHome();}catch(e){st.innerHTML='Gagal memuat katalog (timeout 15 detik). <button onclick="load(2)" style="background:#fff;color:#111;border:0;padding:6px 12px;border-radius:99px;font-weight:700;cursor:pointer">🔄 Coba Lagi</button>';}}
 let CUR_TAB='TOP UP';
@@ -236,34 +261,19 @@ try{
   }
 }catch(e){}
 </script>
+
 <script>
-// ===== V28 ALUR EMAIL =====
-// Akun: localStorage bb_users (email, passHash, wa) | Sesi: bb_session | Order: bb_orders (shared dengan Admin, 1 origin)
-// Status: MENUNGGU_PEMBAYARAN -> MENUNGGU_VERIFIKASI -> DIPROSES -> BERHASIL / GAGAL / DITOLAK
-function bbHash(s){ let h=0; for(let i=0;i<s.length;i++){ h=(h*31 + s.charCodeAt(i))|0; } return 'h'+(h>>>0).toString(36); }
-function bbGetUsers(){ try{ return JSON.parse(localStorage.getItem('bb_users')||'[]'); }catch(e){ return []; } }
-function bbSetUsers(u){ localStorage.setItem('bb_users', JSON.stringify(u)); }
-function bbSession(){ try{ return JSON.parse(localStorage.getItem('bb_session')||'null'); }catch(e){ return null; } }
-function bbSetSession(s){ if(s) localStorage.setItem('bb_session', JSON.stringify(s)); else localStorage.removeItem('bb_session'); }
-function bbGetOrders(){ try{ return JSON.parse(localStorage.getItem('bb_orders')||'[]'); }catch(e){ return []; } }
-function bbSetOrders(o){ localStorage.setItem('bb_orders', JSON.stringify(o)); }
-function bbMyOrders(){ const s=bbSession(); if(!s) return []; return bbGetOrders().filter(o=>o.email===s.email); }
-function bbStatusLabel(st){
-  const m={'MENUNGGU_PEMBAYARAN':'MENUNGGU PEMBAYARAN','MENUNGGU_VERIFIKASI':'MENUNGGU VERIFIKASI ADMIN','DIPROSES':'DIPROSES','BERHASIL':'BERHASIL','GAGAL':'GAGAL','DITOLAK':'DITOLAK'};
-  return m[st]||st;
-}
-function bbStatusIcon(st){ if(st==='BERHASIL') return '✅'; if(st==='DIPROSES') return '🔄'; if(st==='GAGAL'||st==='DITOLAK') return '❌'; return '⏳'; }
+// ===== V28.1 SERVER LOGIN =====
+function bbToken(){ return localStorage.getItem('bb_token')||''; }
+function bbAuthHeaders(){ const t=bbToken(); return t ? {'Content-Type':'application/json','Authorization':'Bearer '+t} : {'Content-Type':'application/json'}; }
+function bbSession(){ const t=bbToken(); if(!t) return null; return {email: localStorage.getItem('bb_email')||'', wa: localStorage.getItem('bb_wa')||'', token:t}; }
+function bbStatusLabel(st){ const m={'MENUNGGU_PEMBAYARAN':'MENUNGGU PEMBAYARAN','MENUNGGU_VERIFIKASI':'MENUNGGU VERIFIKASI ADMIN','DIPROSES':'DIPROSES','BERHASIL':'BERHASIL','GAGAL':'GAGAL','DITOLAK':'DITOLAK'}; return m[st]||st; }
+function bbStatusIcon(st){ if(st==='BERHASIL') return 'OK'; if(st==='DIPROSES') return '..'; if(st==='GAGAL'||st==='DITOLAK') return 'X'; return '...'; }
 function bbRenderAuthBar(){
   const el=document.getElementById('bbAuthBar'); if(!el) return;
   const s=bbSession();
-  if(s){
-    el.innerHTML = '<span style="font-size:12px;opacity:.9">'+s.email+'</span>'
-      + '<button onclick="bbOpenHistory()" style="background:#fff;color:#4C1D95;border:0;padding:7px 12px;border-radius:999px;font-weight:700;cursor:pointer">📋 Riwayat Belanja</button>'
-      + '<button onclick="bbLogout()" style="background:rgba(255,255,255,.2);color:#fff;border:0;padding:7px 12px;border-radius:999px;cursor:pointer">Keluar</button>';
-  } else {
-    el.innerHTML = '<button onclick="bbOpenAuth(\'login\')" style="background:rgba(255,255,255,.2);color:#fff;border:0;padding:7px 14px;border-radius:999px;cursor:pointer">Masuk</button>'
-      + '<button onclick="bbOpenAuth(\'register\')" style="background:#fff;color:#4C1D95;border:0;padding:7px 14px;border-radius:999px;font-weight:700;cursor:pointer">Daftar</button>';
-  }
+  if(s){ el.innerHTML = '<span style="font-size:12px;opacity:.9">'+s.email+'</span>' + '<button onclick="bbOpenHistory()" style="background:#fff;color:#4C1D95;border:0;padding:7px 12px;border-radius:999px;font-weight:700;cursor:pointer">Riwayat Belanja</button>' + '<button onclick="bbLogout()" style="background:rgba(255,255,255,.2);color:#fff;border:0;padding:7px 12px;border-radius:999px;cursor:pointer">Keluar</button>'; }
+  else { el.innerHTML = '<button onclick="bbOpenAuth(\'login\')" style="background:rgba(255,255,255,.2);color:#fff;border:0;padding:7px 14px;border-radius:999px;cursor:pointer">Masuk</button>' + '<button onclick="bbOpenAuth(\'register\')" style="background:#fff;color:#4C1D95;border:0;padding:7px 14px;border-radius:999px;font-weight:700;cursor:pointer">Daftar</button>'; }
 }
 function bbOpenAuth(mode){
   const ov=document.getElementById('bbAuthModal'); if(!ov) return;
@@ -276,7 +286,7 @@ function bbOpenAuth(mode){
   ov.style.display='flex';
 }
 function bbCloseAuth(){ const ov=document.getElementById('bbAuthModal'); if(ov) ov.style.display='none'; }
-function bbSubmitAuth(){
+async function bbSubmitAuth(){
   const mode=document.getElementById('bbAuthMode').value;
   const email=(document.getElementById('bbAuthEmail').value||'').trim().toLowerCase();
   const pass=document.getElementById('bbAuthPass').value||'';
@@ -284,56 +294,85 @@ function bbSubmitAuth(){
   const msg=document.getElementById('bbAuthMsg');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg.textContent='Email belum valid.'; return; }
   if(pass.length<6){ msg.textContent='Password minimal 6 karakter.'; return; }
-  const users=bbGetUsers();
-  if(mode==='register'){
-    if(!wa){ msg.textContent='No. WA wajib diisi buat notif.'; return; }
-    if(users.find(u=>u.email===email)){ msg.textContent='Email ini sudah terdaftar, silakan Masuk.'; return; }
-    users.push({email, passHash:bbHash(pass), wa, createdAt:new Date().toISOString()});
-    bbSetUsers(users);
-    bbSetSession({email, wa});
-    msg.textContent='Berhasil daftar, langsung masuk.';
-    setTimeout(()=>{ bbCloseAuth(); bbRenderAuthBar(); }, 400);
-  } else {
-    const u=users.find(x=>x.email===email);
-    if(!u || u.passHash!==bbHash(pass)){ msg.textContent='Email / password salah.'; return; }
-    bbSetSession({email, wa:u.wa});
-    bbCloseAuth(); bbRenderAuthBar();
-  }
+  if(mode==='register' && !wa){ msg.textContent='No. WA wajib diisi buat notif.'; return; }
+  msg.textContent='Menghubungi server...';
+  try{
+    const url = mode==='register' ? '/api/auth-register' : '/api/auth-login';
+    const r=await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email, password:pass, wa})});
+    const j=await r.json().catch(()=>({ok:false,message:'Server tidak merespon.'}));
+    if(!j.ok){ msg.textContent=j.message||'Gagal.'; return; }
+    localStorage.setItem('bb_token', j.token); localStorage.setItem('bb_email', j.email); localStorage.setItem('bb_wa', j.wa||wa||'');
+    msg.textContent='Berhasil, langsung masuk.';
+    setTimeout(()=>{ bbCloseAuth(); bbRenderAuthBar(); }, 300);
+  }catch(e){ msg.textContent='Server tidak merespon. Cek deploy / Redis di Vercel.'; }
 }
-function bbLogout(){ bbSetSession(null); bbRenderAuthBar(); }
-function bbRequireLogin(){
-  if(bbSession()) return true;
-  bbOpenAuth('register');
-  const m=document.getElementById('bbAuthMsg'); if(m) m.textContent='Daftar / Masuk dulu pakai email biar order + laporan belanja lu kecatet.';
-  return false;
-}
-function bbOpenHistory(){
-  if(!bbRequireLogin()) return;
-  const ov=document.getElementById('bbHistoryModal'); if(!ov) return;
-  bbRenderHistory();
-  ov.style.display='flex';
-}
+function bbLogout(){ localStorage.removeItem('bb_token'); localStorage.removeItem('bb_email'); localStorage.removeItem('bb_wa'); bbRenderAuthBar(); }
+function bbRequireLogin(){ if(bbSession()) return true; bbOpenAuth('register'); const m=document.getElementById('bbAuthMsg'); if(m) m.textContent='Daftar / Masuk dulu pakai email biar order + laporan belanja lu kecatet.'; return false; }
+function bbOpenHistory(){ if(!bbRequireLogin()) return; const ov=document.getElementById('bbHistoryModal'); if(!ov) return; bbRenderHistory(); ov.style.display='flex'; }
 function bbCloseHistory(){ const ov=document.getElementById('bbHistoryModal'); if(ov) ov.style.display='none'; }
-function bbRenderHistory(){
+async function bbRenderHistory(){
   const list=document.getElementById('bbHistoryList'); if(!list) return;
-  const orders=bbMyOrders().slice().sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||''));
-  if(!orders.length){ list.innerHTML='<p style="font-size:13px;opacity:.8">Belum ada pembelian. Pilih produk dulu, order lu bakal muncul di sini.</p>'; return; }
-  list.innerHTML = orders.map(o=> '<div style="border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">'
-    + '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+o.code+'</b><span>'+bbStatusIcon(o.status)+' '+bbStatusLabel(o.status)+'</span></div>'
-    + '<div style="font-size:13px;margin-top:6px">'+o.game+' • '+o.product+'</div>'
-    + '<div style="font-size:12px;opacity:.8">ID: '+o.gameId+' • Total: Rp '+Number(o.amount||0).toLocaleString('id-ID')+' • '+(o.createdAt||'').slice(0,16).replace('T',' ')+'</div>'
-    + (o.note ? '<div style="font-size:12px;margin-top:4px;background:#FEF3C7;padding:6px 8px;border-radius:8px">Keterangan: '+o.note+'</div>' : '')
-    + (o.status==='MENUNGGU_PEMBAYARAN' ? '<button onclick="bbMarkTransferred(\''+o.code+'\')" style="margin-top:8px;background:#4C1D95;color:#fff;border:0;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:700">Saya Sudah Transfer</button>' : '')
-    + '</div>').join('');
+  if(!bbSession()){ list.innerHTML='<p style="font-size:13px">Login dulu pakai email.</p>'; return; }
+  list.innerHTML='<p style="font-size:13px">Memuat riwayat dari server...</p>';
+  try{
+    const r=await fetch('/api/orders-my', {headers:{'Authorization':'Bearer '+bbToken()}});
+    const j=await r.json().catch(()=>null);
+    if(!j || !j.ok){ list.innerHTML='<p style="font-size:13px">'+(j && j.message ? j.message : 'Gagal memuat riwayat.')+'</p>'; return; }
+    const orders=j.orders||[];
+    if(!orders.length){ list.innerHTML='<p style="font-size:13px;opacity:.8">Belum ada pembelian. Pilih produk dulu, order lu bakal muncul di sini di HP / komputer mana aja.</p>'; return; }
+    list.innerHTML = orders.map(o=> '<div style="border:1px solid #E5E7EB;border-radius:12px;padding:12px;margin-bottom:10px">'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+o.code+'</b><span>'+bbStatusIcon(o.status)+' '+bbStatusLabel(o.status)+'</span></div>'
+      + '<div style="font-size:13px;margin-top:6px">'+o.game+' • '+o.product+'</div>'
+      + '<div style="font-size:12px;opacity:.8">ID: '+o.gameId+' • Total: Rp '+Number(o.amount||0).toLocaleString('id-ID')+' • '+(o.createdAt||'').slice(0,16).replace('T',' ')+'</div>'
+      + (o.note ? '<div style="font-size:12px;margin-top:4px;background:#FEF3C7;padding:6px 8px;border-radius:8px">Keterangan: '+o.note+'</div>' : '')
+      + (o.status==='MENUNGGU_PEMBAYARAN' ? '<button onclick="bbMarkTransferred(\''+o.code+'\')" style="margin-top:8px;background:#4C1D95;color:#fff;border:0;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:700">Saya Sudah Transfer</button>' : '')
+      + '</div>').join('');
+  }catch(e){ list.innerHTML='<p style="font-size:13px">Server tidak merespon.</p>'; }
 }
-function bbMarkTransferred(code){
-  const orders=bbGetOrders();
-  const o=orders.find(x=>x.code===code); if(!o) return;
-  o.status='MENUNGGU_VERIFIKASI'; o.transferredAt=new Date().toISOString();
-  bbSetOrders(orders); bbRenderHistory();
-  alert('Oke, order '+code+' sudah masuk antrean verifikasi admin. Admin akan cek bank lalu Approve. Cek statusnya di sini aja, nggak perlu WA.');
+async function bbMarkTransferred(code){
+  try{
+    const r=await fetch('/api/orders-user-action', {method:'POST', headers:bbAuthHeaders(), body: JSON.stringify({code, action:'transferred'})});
+    const j=await r.json().catch(()=>null);
+    if(!j || !j.ok){ alert(j && j.message ? j.message : 'Gagal.'); return; }
+    await bbRenderHistory();
+    alert('Oke, order '+code+' sudah masuk antrean verifikasi admin. Admin akan cek bank lalu Approve.');
+  }catch(e){ alert('Server tidak merespon.'); }
 }
-// Tangkap order baru dari checkout: bungkus fetch /api/create-order
+function bbShowTransferPanel(code){
+  const el=document.getElementById('bbTransferPanel'); if(!el) return;
+  el.style.display='block';
+  el.innerHTML = '<div style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:12px;padding:12px;margin:12px 0;color:#111">'
+    + '<b>Order '+code+' dibuat.</b> Transfer ke <b>BCA 3271461605</b>, lalu klik tombol di bawah.<br>'
+    + '<button onclick="bbMarkTransferred(\''+code+'\')" style="margin-top:8px;background:#4C1D95;color:#fff;border:0;padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:700">Saya Sudah Transfer</button> '
+    + '<button onclick="bbOpenHistory()" style="margin-top:8px;background:#fff;border:1px solid #4C1D95;color:#4C1D95;padding:9px 14px;border-radius:999px;cursor:pointer">Lihat Riwayat Belanja</button></div>';
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+async function bbForgot(){
+  const email=(document.getElementById('bbAuthEmail').value||'').trim().toLowerCase();
+  const msg=document.getElementById('bbAuthMsg');
+  if(!email){ msg.textContent='Isi email dulu di atas, lalu klik Lupa Password.'; return; }
+  msg.textContent='Membuat token reset...';
+  try{
+    const r=await fetch('/api/auth-forgot', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email})});
+    const j=await r.json().catch(()=>({ok:false}));
+    if(j.resetToken){
+      const np=prompt('Token reset (mode V28.1 - sampai email terhubung, token ditampilkan di sini):\n'+j.resetToken+'\n\nMasukkan password baru (min 6 karakter):');
+      if(np && np.length>=6){
+        const r2=await fetch('/api/auth-reset', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({token:j.resetToken, password:np})});
+        const j2=await r2.json().catch(()=>({ok:false,message:'Gagal'}));
+        msg.textContent=j2.message||'Selesai.';
+      } else { msg.textContent='Password baru dibatalkan.'; }
+    } else { msg.textContent=j.message||'Kalau email terdaftar, link reset dibuat.'; }
+  }catch(e){ msg.textContent='Server tidak merespon.'; }
+}
+document.addEventListener('click', function(e){
+  const t=e.target.closest ? e.target.closest('button') : null; if(!t) return;
+  const txt=(t.textContent||'').toLowerCase();
+  if(t.id==='bbForgotLink'){ e.preventDefault(); bbForgot(); return; }
+  if(txt.includes('buat pesanan')||txt.includes('beli sekarang')||txt.includes('checkout')||txt.includes('order')){
+    if(!bbSession()){ e.preventDefault(); e.stopPropagation(); bbRequireLogin(); }
+  }
+}, true);
 (function(){
   const origFetch = window.fetch;
   window.fetch = async function(url, opts){
@@ -344,14 +383,8 @@ function bbMarkTransferred(code){
         const body = typeof opts.body==='string' ? JSON.parse(opts.body) : (opts.body||{});
         const clone = res.clone();
         const j = await clone.json().catch(()=>null);
-        const s = bbSession();
-        if(j && j.orderCode && s){
-          const orders = bbGetOrders();
-          if(!orders.find(x=>x.code===j.orderCode)){
-            orders.unshift({ code:j.orderCode, email:s.email, wa:s.wa||body.whatsapp||'', game:body.gameName||body.gameId||'Top Up', product:body.productName||'Top Up', gameId:body.gameId||body.userId||'-', amount:j.amount||body.price||0, status:'MENUNGGU_PEMBAYARAN', createdAt:new Date().toISOString(), note:'Transfer ke BCA, lalu klik Saya Sudah Transfer di Riwayat Belanja.' });
-            bbSetOrders(orders);
-          }
-          // Tampilkan panel transfer + tombol Saya Sudah Transfer
+        if(j && j.orderCode && bbToken()){
+          await fetch('/api/orders-create', {method:'POST', headers:bbAuthHeaders(), body: JSON.stringify({orderCode:j.orderCode, game:body.gameName||body.gameId||'Top Up', product:body.productName||'Top Up', gameId:body.gameId||body.userId||'-', amount:j.amount||body.price||0})}).catch(()=>{});
           setTimeout(()=>{ bbShowTransferPanel(j.orderCode); }, 300);
         }
       }
@@ -359,15 +392,7 @@ function bbMarkTransferred(code){
     return res;
   };
 })();
-function bbShowTransferPanel(code){
-  const el=document.getElementById('bbTransferPanel'); if(!el) return;
-  const o=bbGetOrders().find(x=>x.code===code);
-  const amt = o ? o.amount : 0;
-  el.style.display='block';
-  el.innerHTML = '<div style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:12px;padding:12px;margin:12px 0;color:#111">'
-    + '<b>Order '+code+' dibuat.</b> Transfer <b>Rp '+Number(amt||0).toLocaleString('id-ID')+'</b> ke <b>BCA 3271461605</b>, lalu klik tombol di bawah.<br>'
-    + '<button onclick="bbMarkTransferred(\''+code+'\')" style="margin-top:8px;background:#4C1D95;color:#fff;border:0;padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:700">Saya Sudah Transfer</button> '
-    + '<button onclick="bbOpenHistory()" style="margin-top:8px;background:#fff;border:1px solid #4C1D95;color:#4C1D95;padding:9px 14px;border-radius:999px;cursor:pointer">Lihat Riwayat Belanja</button></div>';
-  el.scrollIntoView({behavior:'smooth', block:'center'});
-}
-</script><script>document.addEventListener('click', function(e){ const t=e.target.closest && e.target.closest('button'); if(!t) return; const txt=(t.textContent||'').toLowerCase(); if(txt.includes('buat pesanan')||txt.includes('beli sekarang')||txt.includes('checkout')||txt.includes('order')){ if(!bbSession()){ e.preventDefault(); e.stopPropagation(); bbRequireLogin(); } } }, true);</script></body></html>
+document.addEventListener('DOMContentLoaded', function(){ try{ bbRenderAuthBar(); }catch(e){} });
+try{ bbRenderAuthBar(); }catch(e){}
+</script>
+</body></html>

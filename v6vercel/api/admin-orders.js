@@ -1,44 +1,48 @@
 
-// V17 ADMIN API - laporan penjualan harian & bulanan, manual + VA
-// GET /api/admin-orders -> list order (filter ?day=YYYY-MM-DD &month=YYYY-MM &mode=MANUAL/VA &status=...)
-// GET /api/admin-orders?report=1 -> ringkasan harian + bulanan
-// POST /api/admin-orders {action:'update-status', code, status} -> ubah status (DIPROSES / SELESAI / DIBATALKAN)
-// Catatan: data di globalThis.__BB_ORDERS (memori instance). Untuk permanen, sambungkan Vercel KV / Upstash (lihat README).
-if(!globalThis.__BB_ORDERS) globalThis.__BB_ORDERS=[];
+const R_URL = (process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || '').replace(/\/$/, '');
+const R_TOK = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || '';
+async function redis(cmd){
+  if(!R_URL || !R_TOK) throw new Error('Redis belum dikonfigurasi di Vercel (UPSTASH_REDIS_REST_URL / TOKEN)');
+  const r = await fetch(R_URL, {method:'POST', headers:{Authorization:'Bearer '+R_TOK, 'Content-Type':'application/json'}, body: JSON.stringify(cmd)});
+  const j = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error('Redis error: ' + (j && j.error ? j.error : r.status));
+  return j ? (j.result ?? null) : null;
+}
+async function rget(k){ const v = await redis(['GET', k]); if(v==null) return null; try{ return JSON.parse(v); }catch(e){ return v; } }
+async function rset(k, val){ await redis(['SET', k, JSON.stringify(val)]); }
+async function rpush(k, val){ await redis(['LPUSH', k, JSON.stringify(val)]); }
+async function rlrange(k, a, b){ const arr = await redis(['LRANGE', k, String(a), String(b)]); return (arr||[]).map(x=>{ try{return JSON.parse(x);}catch(e){return x;} }); }
+import crypto from 'crypto';
+function hashPass(pass, salt){ return crypto.createHash('sha256').update(salt + '::' + pass).digest('hex'); }
+function newToken(){ return crypto.randomBytes(32).toString('hex'); }
+function normEmail(e){ return String(e||'').trim().toLowerCase(); }
+async function getUserByToken(token){
+  if(!token) return null;
+  const sess = await rget('bb:session:'+token);
+  if(!sess || !sess.email) return null;
+  if(sess.exp && Date.now() > sess.exp) return null;
+  const user = await rget('bb:user:'+sess.email);
+  if(!user) return null;
+  return {user, sess};
+}
+function adminOk(req){
+  const pin = process.env.ADMIN_PIN || process.env.ADMIN_PASSWORD || '';
+  if(!pin) return true;
+  const got = req.headers['x-admin-pin'] || req.headers['x-admin-password'] || '';
+  return String(got) === String(pin);
+}
+
 export default async function handler(req,res){
-  const orders=globalThis.__BB_ORDERS||[];
-  if(req.method==='POST'){
-    try{
-      const b=typeof req.body==='string'?JSON.parse(req.body):(req.body||{});
-      if(b.action==='update-status' && b.code){
-        const o=orders.find(x=>x.code===b.code);
-        if(o){ o.status=b.status||o.status; o.updatedAt=new Date().toISOString(); return res.status(200).json({ok:true, order:o}); }
-        return res.status(404).json({ok:false, message:'Order tidak ditemukan (mungkin server restart / belum ada KV).'});
-      }
-      if(b.action==='add' && b.order){ orders.unshift(b.order); return res.status(200).json({ok:true}); }
-      return res.status(400).json({ok:false, message:'Action tidak dikenal'});
-    }catch(e){ return res.status(500).json({ok:false, message:String(e)}); }
-  }
-  // REPORT
-  const {day, month, mode, status} = req.query||{};
-  let filtered=[...orders];
-  if(day) filtered=filtered.filter(o=>o.day===day);
-  if(month) filtered=filtered.filter(o=>o.month===month);
-  if(mode) filtered=filtered.filter(o=>o.mode===mode);
-  if(status) filtered=filtered.filter(o=>o.status===status);
-  const sum=(arr)=>arr.reduce((a,o)=>a+Number(o.amount||o.price||0),0);
-  const byDay={}; const byMonth={};
-  for(const o of orders){
-    if(!byDay[o.day]) byDay[o.day]={day:o.day, total:0, count:0, manual:0, va:0, selesai:0};
-    byDay[o.day].total+=Number(o.amount||0); byDay[o.day].count++; if(o.mode==='VA') byDay[o.day].va++; else byDay[o.day].manual++; if(String(o.status).includes('SELESAI')) byDay[o.day].selesai++;
-    if(!byMonth[o.month]) byMonth[o.month]={month:o.month, total:0, count:0, manual:0, va:0, selesai:0};
-    byMonth[o.month].total+=Number(o.amount||0); byMonth[o.month].count++; if(o.mode==='VA') byMonth[o.month].va++; else byMonth[o.month].manual++; if(String(o.status).includes('SELESAI')) byMonth[o.month].selesai++;
-  }
-  const daily=Object.values(byDay).sort((a,b)=>b.day.localeCompare(a.day));
-  const monthly=Object.values(byMonth).sort((a,b)=>b.month.localeCompare(a.month));
-  const today=new Date().toISOString().slice(0,10);
-  const thisMonth=new Date().toISOString().slice(0,7);
-  const todayOrders=orders.filter(o=>o.day===today);
-  const monthOrders=orders.filter(o=>o.month===thisMonth);
-  return res.status(200).json({ok:true, total:orders.length, orders:filtered, report:{today:{day:today, count:todayOrders.length, total:sum(todayOrders), manual:todayOrders.filter(o=>o.mode!=='VA').length, va:todayOrders.filter(o=>o.mode==='VA').length}, thisMonth:{month:thisMonth, count:monthOrders.length, total:sum(monthOrders), manual:monthOrders.filter(o=>o.mode!=='VA').length, va:monthOrders.filter(o=>o.mode==='VA').length}, daily, monthly}, note:'Data di memori Vercel (reset saat redeploy / cold start). Aktifkan Vercel KV / Upstash untuk permanen. Export CSV di halaman admin untuk arsip.'});
+  try{
+    if(!adminOk(req)) return res.status(401).json({ok:false,message:'PIN admin salah.'});
+    const raw = await rlrange('bb:orders:all', 0, 500);
+    const map = new Map();
+    for(const o of raw){ if(o && o.code) map.set(o.code, o); }
+    const out=[];
+    for(const code of map.keys()){ const cur = await rget('bb:order:'+code); if(cur) out.push(cur); }
+    out.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+    const users = await rlrange('bb:users:all', 0, 500);
+    const umap = new Map(); for(const u of users){ if(u && u.email) umap.set(u.email, u); }
+    return res.status(200).json({ok:true, orders:out, users:[...umap.values()], totalUsers:umap.size});
+  }catch(e){ return res.status(500).json({ok:false,message:String(e.message||e).slice(0,200)}); }
 }

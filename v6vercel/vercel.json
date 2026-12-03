@@ -1,0 +1,81 @@
+{
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/(.*\\.html)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/auth-register",
+      "destination": "/api/auth?action=register"
+    },
+    {
+      "source": "/api/auth-login",
+      "destination": "/api/auth?action=login"
+    },
+    {
+      "source": "/api/auth-me",
+      "destination": "/api/auth?action=me"
+    },
+    {
+      "source": "/api/auth-forgot",
+      "destination": "/api/auth?action=forgot"
+    },
+    {
+      "source": "/api/auth-reset",
+      "destination": "/api/auth?action=reset"
+    },
+    {
+      "source": "/api/orders-create",
+      "destination": "/api/orders?action=create"
+    },
+    {
+      "source": "/api/orders-my",
+      "destination": "/api/orders?action=my"
+    },
+    {
+      "source": "/api/orders-user-action",
+      "destination": "/api/orders?action=user-action"
+    },
+    {
+      "source": "/api/create-order",
+      "destination": "/api/orders?action=create-duitku"
+    },
+    {
+      "source": "/api/admin-orders",
+      "destination": "/api/admin?action=orders"
+    },
+    {
+      "source": "/api/admin-order-action",
+      "destination": "/api/admin?action=order-action"
+    },
+    {
+      "source": "/api/agent-login",
+      "destination": "/api/agent?action=login"
+    },
+    {
+      "source": "/api/agent-register",
+      "destination": "/api/agent?action=register"
+    },
+    {
+      "source": "/api/agent-prices",
+      "destination": "/api/agent?action=prices"
+    }
+  ]
+}
